@@ -1,0 +1,1058 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>Bingo</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+input {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+}
+
+html {
+    min-height: 100%;
+    background: #101827;
+    overscroll-behavior: none;
+}
+
+body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0;
+    padding: max(25px, env(safe-area-inset-top))
+             16px
+             max(25px, env(safe-area-inset-bottom));
+    background: #101827;
+    color: #edf2f8;
+    font-family: Arial, sans-serif;
+    overscroll-behavior: none;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+}
+
+h1 {
+    text-align: center;
+    font-size: 30px;
+    margin: 5px 0;
+}
+
+.subtitle {
+    text-align: center;
+    color: #93a3b9;
+    margin-bottom: 28px;
+}
+
+.panel {
+    background: #1b293b;
+    border: 1px solid #34445a;
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.panel h2 {
+    margin: 0 0 16px;
+    font-size: 19px;
+}
+
+.settings {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+label {
+    display: block;
+    font-size: 13px;
+    color: #b9c6d7;
+    margin-bottom: 7px;
+}
+
+input {
+    width: 100%;
+    padding: 11px;
+    border-radius: 7px;
+    border: 1px solid #43536b;
+    background: #111c2b;
+    color: white;
+    font-size: 15px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #6d9ee3;
+}
+
+.check {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 16px;
+}
+
+.check input {
+    width: 16px;
+    height: 16px;
+}
+
+button {
+    border: 0;
+    border-radius: 7px;
+    padding: 11px 15px;
+    font-weight: bold;
+    font-size: 13px;
+    cursor: pointer;
+    transition: .15s;
+    touch-action: manipulation;
+}
+
+button:hover {
+    filter: brightness(1.15);
+    transform: translateY(-1px);
+}
+
+.primary, .add-btn {
+    background: #3979d6;
+    color: white;
+}
+
+.secondary, .clear-btn {
+    background: #35465e;
+    color: #e0e8f3;
+}
+
+.danger {
+    background: #824650;
+    color: white;
+}
+
+/* CALLED NUMBER TRACKER */
+
+.tracker-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+.tracker-top h2 {
+    margin: 0;
+}
+
+.tracker-count {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #a9c9f7;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.tracker-count strong {
+    font-size: 25px;
+    color: white;
+}
+
+.tracker-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.tracker-column {
+    min-width: 0;
+    background: #142033;
+    border: 1px solid #35465d;
+    border-radius: 9px;
+    padding: 9px;
+}
+
+.tracker-letter {
+    text-align: center;
+    font-size: 23px;
+    font-weight: 900;
+    padding: 7px;
+    margin-bottom: 8px;
+    border-radius: 6px;
+    color: white;
+}
+
+.tracker-column:nth-child(1) .tracker-letter {
+    background: #3978b9;
+}
+
+.tracker-column:nth-child(2) .tracker-letter {
+    background: #477e9d;
+}
+
+.tracker-column:nth-child(3) .tracker-letter {
+    background: #518b7d;
+}
+
+.tracker-column:nth-child(4) .tracker-letter {
+    background: #a17e4e;
+}
+
+.tracker-column:nth-child(5) .tracker-letter {
+    background: #9b6262;
+}
+
+.tracker-numbers {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+}
+
+.called-number {
+    min-width: 0;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 1px solid #40516a;
+    background: #26374d;
+    color: #e8eff8;
+    border-radius: 5px;
+    font-size: clamp(12px, 1.6vw, 16px);
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.called-number.selected {
+    background: #4a83c5;
+    border-color: #75a8e5;
+    color: white;
+}
+
+.called-number:hover {
+    filter: brightness(1.25);
+}
+
+.tracker-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.tracker-info {
+    font-size: 12px;
+    color: #94a5bb;
+}
+
+/* MANUAL CARDS */
+
+.manual-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.manual-card {
+    background: #142033;
+    border: 1px solid #3a4b62;
+    border-radius: 11px;
+    padding: 13px;
+    min-width: 0;
+}
+
+.manual-card h3 {
+    text-align: center;
+    margin: 4px 0 13px;
+    font-size: 16px;
+}
+
+.bingo-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+}
+
+.bingo-header {
+    padding: 10px 2px;
+    border-radius: 6px;
+    text-align: center;
+    color: white;
+    font-weight: bold;
+    font-size: 19px;
+}
+
+.bingo-header:nth-child(1) { background: #3978b9; }
+.bingo-header:nth-child(2) { background: #477e9d; }
+.bingo-header:nth-child(3) { background: #518b7d; }
+.bingo-header:nth-child(4) { background: #a17e4e; }
+.bingo-header:nth-child(5) { background: #9b6262; }
+
+.manual-cell {
+    min-width: 0;
+    aspect-ratio: 1;
+    padding: 3px !important;
+    text-align: center;
+    font-size: clamp(14px, 2vw, 21px) !important;
+    font-weight: bold;
+    border-radius: 6px !important;
+    background: #26374d !important;
+    border: 1px solid #40536c !important;
+    color: white;
+}
+
+.manual-cell.free {
+    background: #354e6d !important;
+    color: #dceaff;
+    font-size: 12px !important;
+}
+
+.manual-cell:disabled {
+    opacity: 1;
+}
+
+.card-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.add-btn {
+    flex: 1;
+}
+
+.full-actions {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+}
+
+#status {
+    font-size: 13px;
+    color: #a9c9f7;
+    margin-top: 14px;
+}
+
+.info {
+    font-size: 12px;
+    color: #94a5bb;
+    margin-top: 12px;
+}
+
+/* GENERATED CARDS */
+
+.results-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 28px 0 15px;
+}
+
+.results-heading h2 {
+    margin: 0;
+}
+
+#cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.bingo-card {
+    background: white;
+    color: #172337;
+    padding: 13px;
+    border-radius: 8px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+.card-title {
+    text-align: center;
+    font-size: 25px;
+    font-weight: 900;
+    letter-spacing: 5px;
+    margin-bottom: 10px;
+}
+
+.output-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    border-top: 2px solid #26364b;
+    border-left: 2px solid #26364b;
+}
+
+.output-cell {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-right: 2px solid #26364b;
+    border-bottom: 2px solid #26364b;
+    font-size: clamp(15px, 2vw, 23px);
+    font-weight: bold;
+    cursor: pointer;
+    position: relative;
+    touch-action: manipulation;
+}
+
+.output-header {
+    background: #304b6d;
+    color: white;
+    aspect-ratio: auto;
+    min-height: 40px;
+    font-size: 22px;
+    cursor: default;
+}
+
+.output-cell.marked {
+    background: #dceafa;
+    color: #2866a7;
+}
+
+.output-cell.marked::after {
+    content: "✓";
+    position: absolute;
+    font-size: 34px;
+    color: #3476c7;
+}
+
+.output-cell.free {
+    background: #e6edf6;
+    font-size: 13px;
+    cursor: default;
+}
+
+.card-footer {
+    text-align: center;
+    color: #68778b;
+    font-size: 11px;
+    margin-top: 8px;
+}
+
+/* MOBILE */
+
+@media(max-width: 650px) {
+    body {
+        padding: max(12px, env(safe-area-inset-top))
+                 12px
+                 max(12px, env(safe-area-inset-bottom));
+    }
+
+    .manual-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .settings {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    #cards {
+        grid-template-columns: 1fr;
+    }
+
+    .tracker-grid {
+        gap: 5px;
+    }
+
+    .tracker-column {
+        padding: 5px;
+    }
+
+    .tracker-numbers {
+        gap: 3px;
+    }
+
+    .tracker-letter {
+        font-size: 19px;
+    }
+
+    .manual-cell {
+        font-size: 20px !important;
+    }
+
+    .panel {
+        padding: 14px;
+    }
+}
+
+/* PRINT */
+
+@media print {
+    html, body {
+        background: white;
+    }
+
+    body {
+        padding: 0;
+        color: black;
+    }
+
+    h1, .subtitle, .panel, .results-heading,
+    .no-print {
+        display: none !important;
+    }
+
+    #cards {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    .bingo-card {
+        border: 1px solid #aaa;
+        border-radius: 0;
+        padding: 8px;
+    }
+
+    .output-cell {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    .output-cell.marked::after {
+        display: none;
+    }
+
+    @page {
+        margin: 10mm;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>BINGO</h1>
+<p class="subtitle">Create cards and keep track of called numbers.</p>
+
+<!-- CALLED NUMBER TRACKER -->
+
+<div class="panel no-print">
+
+    <div class="tracker-top">
+        <h2>Called Numbers</h2>
+
+        <div class="tracker-count">
+            <strong id="calledCount">0</strong>
+            <span>/ 75 called</span>
+        </div>
+    </div>
+
+    <div class="tracker-grid" id="trackerGrid"></div>
+
+    <div class="tracker-actions">
+        <div class="tracker-info">
+            Click a number to mark it as called. Click again to undo.
+        </div>
+
+        <button class="danger" onclick="clearCalledNumbers()">
+            Clear All
+        </button>
+    </div>
+
+</div>
+
+<!-- SETTINGS -->
+
+<div class="panel no-print">
+
+    <h2>Card Settings</h2>
+
+    <div class="settings">
+
+        <div>
+            <label>Card Title</label>
+            <input id="cardTitle" value="BINGO">
+        </div>
+
+        <div>
+            <label>Free Space Text</label>
+            <input id="freeText" value="FREE">
+        </div>
+
+        <div>
+            <label>Number of Random Cards</label>
+            <input type="number" id="randomCount" min="1" max="100" value="4">
+        </div>
+
+    </div>
+
+    <label class="check">
+        <input type="checkbox" id="freeSpace" checked onchange="updateManualFreeSpace()">
+        Include FREE center square
+    </label>
+
+</div>
+
+<!-- MANUAL ENTRY -->
+
+<div class="panel no-print">
+
+    <h2>Manually Enter Two Cards</h2>
+
+    <p class="info">
+        Enter numbers into either or both grids. Each column follows standard Bingo ranges.
+    </p>
+
+    <div class="manual-cards">
+
+        <div class="manual-card">
+            <h3>Manual Card 1</h3>
+            <div class="bingo-grid" id="manualGrid1"></div>
+
+            <div class="card-actions">
+                <button class="add-btn" onclick="addManualCard(1)">Add Card 1</button>
+                <button class="clear-btn" onclick="clearManual(1)">Clear</button>
+            </div>
+        </div>
+
+        <div class="manual-card">
+            <h3>Manual Card 2</h3>
+            <div class="bingo-grid" id="manualGrid2"></div>
+
+            <div class="card-actions">
+                <button class="add-btn" onclick="addManualCard(2)">Add Card 2</button>
+                <button class="clear-btn" onclick="clearManual(2)">Clear</button>
+            </div>
+        </div>
+
+    </div>
+
+    <div id="status"></div>
+
+    <div class="full-actions">
+        <button class="primary" onclick="generateRandom()">
+            Generate Random Cards
+        </button>
+
+        <button class="secondary" onclick="clearAllMarks()">
+            Clear Card Marks
+        </button>
+
+        <button class="danger" onclick="clearAllCards()">
+            Clear All Cards
+        </button>
+    </div>
+
+</div>
+
+<!-- GENERATED CARDS -->
+
+<div class="results-heading no-print">
+    <h2>Generated Bingo Cards</h2>
+    <button class="secondary" onclick="window.print()">
+        Print / Save PDF
+    </button>
+</div>
+
+<div id="cards"></div>
+
+</div>
+
+<script>
+
+const letters = ["B", "I", "N", "G", "O"];
+
+let generatedCards = [];
+let calledNumbers = new Set();
+
+/* CALLED NUMBER TRACKER */
+
+function buildTracker() {
+
+    const container = document.getElementById("trackerGrid");
+    container.innerHTML = "";
+
+    letters.forEach((letter, column) => {
+
+        const columnBox = document.createElement("div");
+        columnBox.className = "tracker-column";
+
+        const header = document.createElement("div");
+        header.className = "tracker-letter";
+        header.textContent = letter;
+
+        columnBox.appendChild(header);
+
+        const numbers = document.createElement("div");
+        numbers.className = "tracker-numbers";
+
+        const start = column * 15 + 1;
+        const end = start + 14;
+
+        for (let n = start; n <= end; n++) {
+
+            const button = document.createElement("button");
+
+            button.className = "called-number";
+            button.textContent = n;
+            button.dataset.number = n;
+
+            button.addEventListener("click", () => {
+                toggleCalledNumber(n);
+            });
+
+            numbers.appendChild(button);
+        }
+
+        columnBox.appendChild(numbers);
+        container.appendChild(columnBox);
+    });
+
+    updateTracker();
+}
+
+function toggleCalledNumber(number) {
+
+    if (calledNumbers.has(number)) {
+        calledNumbers.delete(number);
+    } else {
+        calledNumbers.add(number);
+    }
+
+    updateTracker();
+}
+
+function updateTracker() {
+
+    document.querySelectorAll(".called-number").forEach(button => {
+
+        const number = Number(button.dataset.number);
+
+        button.classList.toggle(
+            "selected",
+            calledNumbers.has(number)
+        );
+
+    });
+
+    document.getElementById("calledCount").textContent =
+        calledNumbers.size;
+}
+
+function clearCalledNumbers() {
+
+    calledNumbers.clear();
+    updateTracker();
+}
+
+/* MANUAL CARD ENTRY */
+
+function buildManualGrid(id) {
+
+    const grid = document.getElementById("manualGrid" + id);
+    grid.innerHTML = "";
+
+    letters.forEach(letter => {
+
+        const header = document.createElement("div");
+        header.className = "bingo-header";
+        header.textContent = letter;
+
+        grid.appendChild(header);
+    });
+
+    for (let i = 0; i < 25; i++) {
+
+        const input = document.createElement("input");
+
+        input.className = "manual-cell";
+        input.type = "number";
+        input.id = "card" + id + "cell" + i;
+        input.placeholder = "–";
+
+        if (i === 12) {
+            input.value = "0";
+        }
+
+        grid.appendChild(input);
+    }
+
+    updateManualFreeSpace();
+}
+
+function updateManualFreeSpace() {
+
+    const useFree = document.getElementById("freeSpace").checked;
+
+    [1, 2].forEach(id => {
+
+        const center = document.getElementById("card" + id + "cell12");
+
+        if (!center) return;
+
+        center.disabled = useFree;
+        center.classList.toggle("free", useFree);
+        center.value = useFree ? "0" : "";
+        center.placeholder = useFree ? "FREE" : "–";
+
+    });
+}
+
+function addManualCard(id) {
+
+    const card = [];
+    const seen = [
+        new Set(), new Set(), new Set(), new Set(), new Set()
+    ];
+
+    const useFree = document.getElementById("freeSpace").checked;
+
+    for (let i = 0; i < 25; i++) {
+
+        if (i === 12 && useFree) {
+            card.push("FREE");
+            continue;
+        }
+
+        const input = document.getElementById("card" + id + "cell" + i);
+
+        const number = Number(input.value);
+        const col = i % 5;
+
+        const start = col * 15 + 1;
+        const end = start + 14;
+
+        if (
+            input.value.trim() === "" ||
+            !Number.isInteger(number) ||
+            number < start ||
+            number > end
+        ) {
+
+            showStatus(
+                `Card ${id}: Enter a valid ${letters[col]} number (${start}–${end}).`
+            );
+
+            input.focus();
+            return;
+        }
+
+        if (seen[col].has(number)) {
+
+            showStatus(
+                `Card ${id}: ${number} is duplicated in column ${letters[col]}.`
+            );
+
+            input.focus();
+            return;
+        }
+
+        seen[col].add(number);
+        card.push(number);
+    }
+
+    generatedCards.push(card);
+
+    renderCards();
+
+    showStatus(
+        `Manual Card ${id} added successfully. Total cards: ${generatedCards.length}.`
+    );
+
+    clearManual(id);
+}
+
+function clearManual(id) {
+
+    for (let i = 0; i < 25; i++) {
+
+        const input = document.getElementById("card" + id + "cell" + i);
+
+        if (i !== 12) {
+            input.value = "";
+        }
+    }
+}
+
+/* RANDOM CARD GENERATION */
+
+function shuffle(array) {
+
+    const result = [...array];
+
+    for (let i = result.length - 1; i > 0; i--) {
+
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [result[i], result[j]] = [result[j], result[i]];
+    }
+
+    return result;
+}
+
+function generateRandom() {
+
+    const count = Math.max(1, Math.min(100,
+        Number(document.getElementById("randomCount").value) || 1
+    ));
+
+    const useFree = document.getElementById("freeSpace").checked;
+
+    for (let i = 0; i < count; i++) {
+
+        const newCard = [];
+
+        for (let c = 0; c < 5; c++) {
+
+            const start = c * 15 + 1;
+            const numbers = [];
+
+            for (let n = start; n < start + 15; n++) {
+                numbers.push(n);
+            }
+
+            const selected = shuffle(numbers).slice(0, 5);
+
+            for (let r = 0; r < 5; r++) {
+
+                const index = r * 5 + c;
+
+                newCard[index] =
+                    useFree && index === 12
+                    ? "FREE"
+                    : selected[r];
+            }
+        }
+
+        generatedCards.push(newCard);
+    }
+
+    renderCards();
+
+    showStatus(count + " random cards generated.");
+}
+
+/* RENDER CARDS */
+
+function renderCards() {
+
+    const container = document.getElementById("cards");
+
+    container.innerHTML = "";
+
+    const title =
+        document.getElementById("cardTitle").value || "BINGO";
+
+    const freeText =
+        document.getElementById("freeText").value || "FREE";
+
+    generatedCards.forEach((card, index) => {
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "bingo-card";
+
+        const heading = document.createElement("div");
+        heading.className = "card-title";
+        heading.textContent = title;
+
+        wrapper.appendChild(heading);
+
+        const grid = document.createElement("div");
+        grid.className = "output-grid";
+
+        letters.forEach(letter => {
+
+            const header = document.createElement("div");
+
+            header.className = "output-cell output-header";
+            header.textContent = letter;
+
+            grid.appendChild(header);
+        });
+
+        card.forEach(number => {
+
+            const cell = document.createElement("div");
+
+            cell.className = "output-cell";
+
+            const isFree = number === "FREE";
+
+            cell.textContent = isFree ? freeText : number;
+
+            if (isFree) {
+                cell.classList.add("free", "marked");
+            }
+
+            cell.addEventListener("click", () => {
+
+                if (!isFree) {
+                    cell.classList.toggle("marked");
+                }
+
+            });
+
+            grid.appendChild(cell);
+        });
+
+        wrapper.appendChild(grid);
+
+        const footer = document.createElement("div");
+        footer.className = "card-footer";
+        footer.textContent = "CARD " + (index + 1);
+
+        wrapper.appendChild(footer);
+
+        container.appendChild(wrapper);
+    });
+}
+
+/* GENERAL CONTROLS */
+
+function clearAllMarks() {
+
+    document.querySelectorAll(".output-cell.marked").forEach(cell => {
+
+        if (!cell.classList.contains("free")) {
+            cell.classList.remove("marked");
+        }
+
+    });
+}
+
+function clearAllCards() {
+
+    generatedCards = [];
+
+    renderCards();
+
+    showStatus("All Bingo cards cleared.");
+}
+
+function showStatus(message) {
+
+    document.getElementById("status").textContent = message;
+}
+
+/* INITIALIZE */
+
+buildTracker();
+
+buildManualGrid(1);
+buildManualGrid(2);
+
+</script>
+
+</body>
+</html>
